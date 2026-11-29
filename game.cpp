@@ -1,6 +1,5 @@
 #include <ncurses.h>
-#include <cstdlib>
-#include <ctime>
+
 
 const int SIZE = 3;
 char board[SIZE][SIZE];
@@ -10,7 +9,7 @@ enum Mode { TWO_PLAYER, VS_COMPUTER };
 bool isEnterKey(int ch) {
     if (ch == '\n' || ch == '\r' || ch == KEY_ENTER) return true;
 #ifdef PADENTER
-    if (ch == PADENTER) return true;
+    
 #endif
     return false;
 }
