@@ -1,7 +1,20 @@
 #include <ncurses.h>
+#include <cstdlib>
+#include <ctime>
 
 const int SIZE = 3;
 char board[SIZE][SIZE];
+
+enum Mode { TWO_PLAYER, VS_COMPUTER };
+
+bool isEnterKey(int ch) {
+    if (ch == '\n' || ch == '\r' || ch == KEY_ENTER) return true;
+#ifdef PADENTER
+    if (ch == PADENTER) return true;
+#endif
+    return false;
+}
+
 
 void resetBoard(){
     for (int r = 0; r < SIZE; r++){
@@ -35,10 +48,70 @@ bool isFull() {
     return true;
 }
 
-int main() {
+void drawBoard(int cursorRow, int cursorCol) {
+   int top = 5, left = 10;
+   for (int r = 0; r < SIZE; r++) {
+        for (int c = 0; c < SIZE; c++) {
+            int y = top + r * 2;
+            int x = left + c * 4;
+            char cell = board[r][c];
+
+            if (r == cursorRow && c == cursorCol) attron(A_REVERSE);
+            if (cell =='X') attron(COLOR_PAIR(1)| A_BOLD);
+            if (cell =='O') attron(COLOR_PAIR(2)| A_BOLD);
+            
+            mvprintw(y, x, " %c ", cell);
+
+            attroff(A_REVERSE);
+            attroff(COLOR_PAIR(1)| COLOR_PAIR(2)| A_BOLD);
+
+            if (c < SIZE - 1) mvaddch(y, x + 3, '|');
+        }
+        if (r < SIZE - 1 ) mvhline(top + r * 2 + 1, left, '-', 11);
+   }
+
+}
+
+void showHelp() {
+    erase();
+    mvprintw(1, 2, "=== CARA MAIN ===");
+    mvprintw(3, 2, "Pemain X dan O bergantian mengisi kotak.");
+    mvprintw(4, 2, "Yang pertama membuat 3 tanda sejajar menang");
+    mvprintw(5, 2, "(horizontal, vertikal, atau diagonal).");
+    mvprintw(7, 2, "Panah       : gerakkan kursor");
+    mvprintw(8, 2, "Enter/Spasi : isi kotak");
+    mvprintw(9, 2, "r           : ronde baru (skor tetap)");
+    mvprintw(10, 2, "m           : kembali ke menu");
+    mvprintw(11, 2, "q           : keluar");
+    mvprintw(13, 2, "Tekan tombol apa saja untuk kembali...");
+    refresh();
+    getch();
+}
+int showMenu() {
     const char *items[] = {"2 Pemain", "Lawan Komputer", "Cara Main", "Keluar"};
     const int N = 4;
     int sel = 0;
+
+    while (true) {
+        erase() ;
+        mvprintw(1, 4, "=== TIC TAC TOE ===");
+        for (int i = 0; i < N; i++) {
+            if (i == sel) attron(A_REVERSE);
+            mvprintw(3 + i, 4, " %s ", items[i]);
+            attroff(A_REVERSE);
+        }
+        mvprintw(9, 4, "Panah: pilih | Enter: OK");
+        refresh();
+
+        int ch = getch();
+        if (ch == KEY_UP && sel > 0) sel--;
+        else if  (ch == KEY_DOWN && sel < N - 1) sel++;
+        else if (isEnterKey(ch) || ch == ' ') return sel;
+
+
+    }
+}
+int main() {
 
     initscr();              
     cbreak();               
@@ -46,25 +119,27 @@ int main() {
     keypad(stdscr, TRUE);   
     curs_set(0);            
 
-    while (true) {
-        erase();
-        mvprintw(1, 4, "=== TIC TAC TOE ===");
-
-        for (int i = 0; i < N; i++) {
-            if (i == sel) attron(A_REVERSE);   
-            mvprintw(3 + i, 4, " %s ", items[i]);
-            attroff(A_REVERSE);
-        }
-
-        mvprintw(9, 4, "Panah: pilih | Enter: OK");
-        refresh();
-
-        int ch = getch();
-        if (ch == KEY_UP && sel > 0) sel--;
-        else if (ch == KEY_DOWN && sel < N - 1) sel++;
-        else if (ch == '\n' || ch == '\r' || ch == KEY_ENTER) break;
+    if (has_colors()) {
+        start_color();
+        init_pair(1, COLOR_RED, COLOR_BLACK);
+        init_pair(2, COLOR_BLUE, COLOR_BLACK);
     }
+    
+    resetBoard();
 
+    bool running = true;
+    while (running) {
+        int choice = showMenu();
+        if (choice == 0 || choice == 1) {
+            erase();
+            mvprintw(1, 4, "Papan (belum bisa dimainkan)");
+            drawBoard(1, 1);
+            mvprintw(12, 4, "Tekan tombol apa saja untuk kembali...");
+            refresh();
+            getch();
+        }
+        else if (choice == 2) showHelp();
+        else running = false;    }
     endwin();               
     return 0;
 }
