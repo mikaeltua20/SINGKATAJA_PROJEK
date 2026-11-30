@@ -47,6 +47,52 @@ bool isFull() {
     return true;
 }
 
+bool findWinningMove(char player, int &outR, int &outC) {
+    for (int r = 0; r < SIZE; r++) {
+        for (int c = 0; c < SIZE; c++) {
+            if (board[r][c] == ' ') {
+                board[r][c] = player;
+                bool win = (checkWinner() == player);
+                board[r][c] = ' ';
+                if (win) {
+                    outR = r;
+                    outC = c;
+                    return true;
+                }
+            }
+        }
+    }
+    return false;
+}
+
+
+void computerMove(char me, char opponent) {
+    int r, c;
+    if (findWinningMove(me, r, c) || findWinningMove(opponent, r, c)) {
+        board[r][c] = me;
+        return;
+    }
+    if (board[1][1] == ' ') {
+        board[1][1] = me;
+        return;
+    }
+    int empty[SIZE * SIZE][2];
+    int n = 0;
+    for (int i = 0; i < SIZE; i++) {
+        for (int j = 0; j < SIZE; j++) {
+            if (board[i][j] == ' ') {
+                empty[n][0] = i;
+                empty[n][1] = j;
+                n++;
+            }
+        }
+    }
+    if (n > 0) {
+        int pick = rand() % n;
+        board[empty[pick][0]][empty[pick][1]] = me;
+    }
+}
+
 void drawBoard(int cursorRow, int cursorCol) {
    int top = 5, left = 10;
    for (int r = 0; r < SIZE; r++) {
