@@ -26,7 +26,7 @@ void resetBoard(){
 }
 
 char checkWinner() {
-    for (int i = 0; i < SIZE; i++) {
+    for (int i = 0; i < SIZE; i++) {    
         if (board[i][0] != ' ' && board[i][0] == board[i][1] && board[i][1] == board[i][2])
             return board[i][0];
     
@@ -172,8 +172,9 @@ bool playGame(Mode mode) {
         erase();
         mvprintw(0, 0, "=== TIC TAC TOE === (%s)",
                  mode == TWO_PLAYER ? "2 Pemain" : "Lawan Komputer");
-        mvprintw(1, 0, "Panah:gerak Enter:pilih r:ronde baru m:menu q:keluar");
-        mvprintw(2, 0, "Skor  X: %d   O: %d   Seri: %d", scoreX, scoreO, draws);
+        mvprintw(1, 0, "Panah:gerak || Enter:pilih || R:ronde baru || M:menu || Q:keluar");
+        mvprintw(2, 0, " ");
+        mvprintw(3, 0, "Skor  X: %d   O: %d   Seri: %d", scoreX, scoreO, draws);
         drawBoard(curR, curC);
 
         if (!gameOver) {
@@ -182,17 +183,17 @@ bool playGame(Mode mode) {
             else
                 mvprintw(12, 0, "Giliran pemain: %c", turn);
         } else if (winner != ' ') {
-            mvprintw(12, 0, "Pemain %c menang! Tekan r untuk ronde baru.", winner);
+            mvprintw(12, 0, "Pemain %c menang! Tekan R untuk ronde baru.", winner);
         } else {
-            mvprintw(12, 0, "Seri! Tekan r untuk ronde baru.");
+            mvprintw(12, 0, "Seri! Tekan R untuk ronde baru.");
         }
         refresh();
 
         int ch = getch();
 
-        if (ch == 'q') return false;
-        if (ch == 'm') return true;
-        if (ch == 'r') {
+        if (ch == 'Q') return false;
+        if (ch == 'M') return true;
+        if (ch == 'R') {
             resetBoard();
             turn = 'X';
             gameOver = false;
@@ -256,21 +257,21 @@ int main() {
         init_pair(2, COLOR_BLUE, COLOR_BLACK);
     }
     
-    resetBoard();
-
     bool running = true;
     while (running) {
         int choice = showMenu();
-        if (choice == 0 || choice == 1) {
-            erase();
-            mvprintw(1, 4, "Papan (belum bisa dimainkan)");
-            drawBoard(1, 1);
-            mvprintw(12, 4, "Tekan tombol apa saja untuk kembali...");
-            refresh();
-            getch();
+        if (choice == 0) 
+        running = playGame(TWO_PLAYER);
+        else if (choice == 1) {
+            running = playGame(VS_COMPUTER);
+        } else if (choice == 2) {
+            showHelp();
+        } else if (choice == 3) {
+            running = false;
         }
-        else if (choice == 2) showHelp();
-        else running = false;    }
+    }
     endwin();               
     return 0;
+
+
 }
