@@ -191,9 +191,9 @@ bool playGame(Mode mode) {
 
         int ch = getch();
 
-        if (ch == 'Q') return false;
-        if (ch == 'M') return true;
-        if (ch == 'R') {
+        if (ch == 'q') return false;
+        if (ch == 'm') return true;
+        if (ch == 'r') {
             resetBoard();
             turn = 'X';
             gameOver = false;
