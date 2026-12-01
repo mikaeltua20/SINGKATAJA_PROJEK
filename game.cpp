@@ -11,7 +11,7 @@ enum Mode { TWO_PLAYER, VS_COMPUTER };
 bool isEnterKey(int ch) {
     if (ch == '\n' || ch == '\r' || ch == KEY_ENTER) return true;
 #ifdef PADENTER
-    if (ch == PADENTER) return true;PADENTER
+
 #endif
     return false;
 }
@@ -245,9 +245,7 @@ bool playGame(Mode mode) {
 int main() {
     srand((unsigned)time(nullptr));
 
-    initscr();              
-    cbreak();               
-    noecho();               
+    initscr();                                           
     keypad(stdscr, TRUE);   
     curs_set(0);            
 
