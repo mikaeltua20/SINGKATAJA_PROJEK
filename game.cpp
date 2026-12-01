@@ -11,7 +11,7 @@ enum Mode { TWO_PLAYER, VS_COMPUTER };
 bool isEnterKey(int ch) {
     if (ch == '\n' || ch == '\r' || ch == KEY_ENTER) return true;
 #ifdef PADENTER
-    
+    if (ch == PADENTER) return true;PADENTER
 #endif
     return false;
 }
@@ -19,7 +19,7 @@ bool isEnterKey(int ch) {
 
 void resetBoard(){
     for (int r = 0; r < SIZE; r++){
-        for (int c = 0; c < SIZE; c++){
+          for (int c = 0; c < SIZE; c++){
             board[r][c] = ' ';
         }
     }
@@ -127,9 +127,9 @@ void showHelp() {
     mvprintw(5, 2, "(horizontal, vertikal, atau diagonal).");
     mvprintw(7, 2, "Panah       : gerakkan kursor");
     mvprintw(8, 2, "Enter/Spasi : isi kotak");
-    mvprintw(9, 2, "r           : ronde baru (skor tetap)");
-    mvprintw(10, 2, "m           : kembali ke menu");
-    mvprintw(11, 2, "q           : keluar");
+    mvprintw(9, 2, "R            : ronde baru (skor tetap)");
+    mvprintw(10, 2, "M           : kembali ke menu");
+    mvprintw(11, 2, "Q           : keluar");
     mvprintw(13, 2, "Tekan tombol apa saja untuk kembali...");
     refresh();
     getch();
